@@ -32,6 +32,10 @@ export default function HomePage() {
               <span className="btn-icon">📑</span>
               Generate Index Page
             </Link>
+            <Link href="/proposal-generator" className="btn-primary-large" style={{ background: 'linear-gradient(135deg, #8b5cf6, #7c3aed)', boxShadow: '0 10px 25px -5px rgba(139, 92, 246, 0.4)' }}>
+              <span className="btn-icon">📋</span>
+              Generate Project Proposal
+            </Link>
           </div>
         </header>
 
