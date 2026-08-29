@@ -3,20 +3,7 @@
 import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import type { IndexFormData, ExperimentEntry, TeacherEntry } from "./download";
-
-const TEACHER_PRESETS = [
-  { name: "Md Atiq Shariar", designation: "Lecturer, EEE (Baust)" },
-  { name: "Roman Raihan", designation: "Lecturer, Dept. of CSE, BAUST" },
-  { name: "Shifa Tasmiah Tisha", designation: "Lecturer, Dept. of CSE, BAUST" },
-  { name: "AKZ Rasel Rahman", designation: "Lecturer, Dept. of CSE, BAUST" },
-  { name: "Md. Osama", designation: "Lecturer, Dept. of CSE, BAUST" },
-  { name: "S. M Golam Rifat", designation: "Lecturer, Dept. of CSE, BAUST" },
-];
-
-const STUDENT_PRESETS = [
-  { name: "Shah Md Al Junaid", id: "0802420205101112", level: "2", term: "II" },
-  { name: "Shidratul Muntaha", id: "0802420105101113", level: "2", term: "II" },
-];
+import { usePresets } from "@/lib/usePresets";
 
 const INITIAL_FORM: IndexFormData = {
   studentName: "",
@@ -39,9 +26,15 @@ function formatDate(dateStr: string): string {
 }
 
 export default function IndexGeneratorPage() {
+  const { teachers: TEACHER_PRESETS, students: STUDENT_PRESETS } = usePresets();
   const [form, setForm] = useState<IndexFormData>(INITIAL_FORM);
-  const [loading, setLoading] = useState({ pdf: false, png: false, docx: false });
+  const [loading, setLoading] = useState({ pdf: false, png: false });
+  const [openSection, setOpenSection] = useState<string | null>("experiments");
   const previewRef = useRef<HTMLDivElement>(null);
+
+  const toggleSection = (section: string) => {
+    setOpenSection((prev) => (prev === section ? null : section));
+  };
 
   const update = useCallback(
     (field: keyof Omit<IndexFormData, "experiments" | "teachers">, value: string) => {
@@ -88,10 +81,13 @@ export default function IndexGeneratorPage() {
 
   const addExperiment = useCallback(() => {
     setForm((prev) => {
-      const nextNo = (prev.experiments.length + 1).toString().padStart(2, "0");
+      const nextNo = String(prev.experiments.length + 1).padStart(2, "0");
       return {
         ...prev,
-        experiments: [...prev.experiments, { no: nextNo, name: "", experimentDate: "", submissionDate: "", mark: "" }],
+        experiments: [
+          ...prev.experiments,
+          { no: nextNo, name: "", experimentDate: "", submissionDate: "", mark: "" },
+        ],
       };
     });
   }, []);
@@ -136,18 +132,25 @@ export default function IndexGeneratorPage() {
       <div className="bg-glow glow-2" />
       <div className="bg-glow glow-3" />
 
-      <header className="app-header">
-        <div className="header-content">
-          <Link href="/" style={{ color: 'var(--accent-secondary)', textDecoration: 'none', marginBottom: '1rem', display: 'inline-block', fontWeight: 500 }}>
-            &larr; Back to Home
+      <header className="navbar">
+        <div className="navbar-container">
+          <Link href="/" className="navbar-back">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Back</span>
           </Link>
-          <h1 className="app-title">
-            <span className="title-icon">📑</span>
-            Index Page Generator
-          </h1>
-          <p className="app-subtitle">
-            Generate professional lab report index pages instantly
-          </p>
+          <div className="navbar-divider" />
+          <div className="navbar-brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/baust-logo.png" alt="BAUST" width={26} height={26} className="navbar-logo" />
+            <span className="navbar-title">Index Page Generator</span>
+            <span className="navbar-tag">BAUST</span>
+          </div>
+          <Link href="/manage" className="navbar-manage" title="Manage Presets / Database">
+            ⚙️ Manage Presets
+          </Link>
         </div>
       </header>
 
@@ -162,262 +165,271 @@ export default function IndexGeneratorPage() {
           <form onSubmit={(e) => e.preventDefault()} autoComplete="off">
             
             {/* Experiments */}
-            <div className="form-section">
-              <h3 className="section-title">
-                <span className="section-icon">🔬</span>
-                Experiments List
+            <div className={`form-section ${openSection === "experiments" ? "" : "collapsed"}`}>
+              <h3 className="section-title" onClick={() => toggleSection("experiments")}>
+                <span className="section-icon">🧪</span>
+                Experiments List ({form.experiments.length})
+                <span className="section-chevron" />
               </h3>
-              {form.experiments.map((exp, i) => (
-                <div key={i} className="teacher-entry">
-                  <div className="teacher-entry-header">
-                    <span className="teacher-number">Experiment {exp.no}</span>
-                    {i > 0 && (
-                      <button
-                        type="button"
-                        className="btn-remove-teacher"
-                        onClick={() => removeExperiment(i)}
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                  <div className="form-group">
-                    <label>Experiment Name</label>
-                    <input
-                      value={exp.name}
-                      onChange={(e) => updateExperiment(i, "name", e.target.value)}
-                      placeholder="e.g. Study of open circuit test..."
-                    />
-                  </div>
-                  <div className="form-row">
-                    <div className="form-group">
-                      <label>Experiment Date</label>
-                      <input
-                        type="date"
-                        value={exp.experimentDate}
-                        onChange={(e) => updateExperiment(i, "experimentDate", e.target.value)}
-                      />
+              <div className="collapsible-content">
+                {form.experiments.map((exp, i) => (
+                  <div key={i} className="teacher-entry">
+                    <div className="teacher-entry-header">
+                      <span className="teacher-number">Exp {exp.no || i + 1}</span>
+                      {form.experiments.length > 1 && (
+                        <button
+                          type="button"
+                          className="btn-remove-teacher"
+                          onClick={() => removeExperiment(i)}
+                        >
+                          Remove
+                        </button>
+                      )}
                     </div>
                     <div className="form-group">
-                      <label>Submission Date</label>
+                      <label>Experiment Name</label>
                       <input
-                        type="date"
-                        value={exp.submissionDate}
-                        onChange={(e) => updateExperiment(i, "submissionDate", e.target.value)}
+                        value={exp.name}
+                        onChange={(e) => updateExperiment(i, "name", e.target.value)}
+                        placeholder="e.g. Study of Logic Gates"
                       />
                     </div>
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label>Date of Exp.</label>
+                        <input
+                          type="date"
+                          value={exp.experimentDate}
+                          onChange={(e) => updateExperiment(i, "experimentDate", e.target.value)}
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label>Date of Sub.</label>
+                        <input
+                          type="date"
+                          value={exp.submissionDate}
+                          onChange={(e) => updateExperiment(i, "submissionDate", e.target.value)}
+                        />
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))}
-              <button
-                type="button"
-                className="btn-add-teacher"
-                onClick={addExperiment}
-              >
-                <span>+</span> Add Another Experiment
-              </button>
+                ))}
+                <button
+                  type="button"
+                  className="btn-add-teacher"
+                  onClick={addExperiment}
+                  style={{ marginTop: '0.5rem' }}
+                >
+                  + Add Experiment
+                </button>
+              </div>
             </div>
 
             {/* Submitted By */}
-            <div className="form-section">
-              <h3 className="section-title">
+            <div className={`form-section ${openSection === "student" ? "" : "collapsed"}`}>
+              <h3 className="section-title" onClick={() => toggleSection("student")}>
                 <span className="section-icon">🎓</span>
                 Submitted By
+                <span className="section-chevron" />
               </h3>
-              <div className="form-group">
-                <label htmlFor="studentPreset">Quick Select Student</label>
-                <select
-                  id="studentPreset"
-                  value=""
-                  onChange={(e) => {
-                    const preset = STUDENT_PRESETS.find(s => s.name === e.target.value);
-                    if (preset) {
-                      setForm(prev => ({
-                        ...prev,
-                        studentName: preset.name,
-                        studentId: preset.id,
-                        level: preset.level,
-                        term: preset.term
-                      }));
-                    }
-                  }}
-                >
-                  <option value="">— Select a student —</option>
-                  {STUDENT_PRESETS.map((s) => (
-                    <option key={s.id} value={s.name}>
-                      {s.name} — {s.id}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="form-row">
+              <div className="collapsible-content">
                 <div className="form-group">
-                  <label htmlFor="studentName">Name</label>
-                  <input
-                    id="studentName"
-                    value={form.studentName}
-                    onChange={(e) => update("studentName", e.target.value)}
-                    placeholder="Your full name"
-                  />
+                  <label htmlFor="studentPreset">Quick Select Student</label>
+                  <select
+                    id="studentPreset"
+                    value=""
+                    onChange={(e) => {
+                      const preset = STUDENT_PRESETS.find(s => s.name === e.target.value);
+                      if (preset) {
+                        setForm(prev => ({
+                          ...prev,
+                          studentName: preset.name,
+                          studentId: preset.studentId || (preset as any).id || "",
+                          level: preset.level,
+                          term: preset.term
+                        }));
+                      }
+                    }}
+                  >
+                    <option value="">— Select a student —</option>
+                    {STUDENT_PRESETS.map((s, idx) => (
+                      <option key={s.studentId || (s as any).id || idx} value={s.name}>
+                        {s.name} — {s.studentId || (s as any).id}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-                <div className="form-group">
-                  <label htmlFor="studentId">Roll</label>
-                  <input
-                    id="studentId"
-                    value={form.studentId}
-                    onChange={(e) => update("studentId", e.target.value)}
-                    placeholder="e.g. 0802420205101140"
-                  />
+                <div className="form-row">
+                  <div className="form-group">
+                    <label htmlFor="studentName">Name</label>
+                    <input
+                      id="studentName"
+                      value={form.studentName}
+                      onChange={(e) => update("studentName", e.target.value)}
+                      placeholder="Your full name"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="studentId">Roll</label>
+                    <input
+                      id="studentId"
+                      value={form.studentId}
+                      onChange={(e) => update("studentId", e.target.value)}
+                      placeholder="e.g. 0802420205101140"
+                    />
+                  </div>
                 </div>
-              </div>
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="level">Level</label>
-                  <input
-                    id="level"
-                    value={form.level}
-                    onChange={(e) => update("level", e.target.value)}
-                    placeholder="e.g. 2"
-                  />
+                <div className="form-row">
+                  <div className="form-group">
+                    <label htmlFor="level">Level</label>
+                    <input
+                      id="level"
+                      value={form.level}
+                      onChange={(e) => update("level", e.target.value)}
+                      placeholder="e.g. 2"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="term">Term</label>
+                    <input
+                      id="term"
+                      value={form.term}
+                      onChange={(e) => update("term", e.target.value)}
+                      placeholder="e.g. I I"
+                    />
+                  </div>
                 </div>
-                <div className="form-group">
-                  <label htmlFor="term">Term</label>
-                  <input
-                    id="term"
-                    value={form.term}
-                    onChange={(e) => update("term", e.target.value)}
-                    placeholder="e.g. I I"
-                  />
-                </div>
-              </div>
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="section">Section</label>
-                  <input
-                    id="section"
-                    value={form.section}
-                    onChange={(e) => update("section", e.target.value)}
-                    placeholder="e.g. C"
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="dateOfSubmission">Date of Submission</label>
-                  <input
-                    type="date"
-                    id="dateOfSubmission"
-                    value={form.dateOfSubmission}
-                    onChange={(e) => update("dateOfSubmission", e.target.value)}
-                  />
+                <div className="form-row">
+                  <div className="form-group">
+                    <label htmlFor="section">Section</label>
+                    <input
+                      id="section"
+                      value={form.section}
+                      onChange={(e) => update("section", e.target.value)}
+                      placeholder="e.g. C"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="dateOfSubmission">Date of Submission</label>
+                    <input
+                      type="date"
+                      id="dateOfSubmission"
+                      value={form.dateOfSubmission}
+                      onChange={(e) => update("dateOfSubmission", e.target.value)}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Submitted To */}
-            <div className="form-section">
-              <h3 className="section-title">
+            <div className={`form-section ${openSection === "teacher" ? "" : "collapsed"}`}>
+              <h3 className="section-title" onClick={() => toggleSection("teacher")}>
                 <span className="section-icon">👨‍🏫</span>
                 Submitted To
+                <span className="section-chevron" />
               </h3>
-              {form.teachers.map((teacher, i) => (
-                <div key={i} className="teacher-entry">
-                  <div className="teacher-entry-header">
-                    <span className="teacher-number">Teacher {i + 1}</span>
-                    {i > 0 && (
-                      <button
-                        type="button"
-                        className="btn-remove-teacher"
-                        onClick={() => removeTeacher(i)}
+              <div className="collapsible-content">
+                {form.teachers.map((teacher, i) => (
+                  <div key={i} className="teacher-entry">
+                    <div className="teacher-entry-header">
+                      <span className="teacher-number">Teacher {i + 1}</span>
+                      {i > 0 && (
+                        <button
+                          type="button"
+                          className="btn-remove-teacher"
+                          onClick={() => removeTeacher(i)}
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    <div className="form-group">
+                      <label>Quick Select Teacher</label>
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          const preset = TEACHER_PRESETS.find(t => t.name === e.target.value);
+                          if (preset) {
+                            updateTeacher(i, "name", preset.name);
+                            updateTeacher(i, "designation", preset.designation);
+                          }
+                        }}
                       >
-                        Remove
-                      </button>
-                    )}
+                        <option value="">— Select a teacher —</option>
+                        {TEACHER_PRESETS.map((t) => (
+                          <option key={t.name} value={t.name}>
+                            {t.name} — {t.designation}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Name of the Teacher</label>
+                      <input
+                        value={teacher.name}
+                        onChange={(e) => updateTeacher(i, "name", e.target.value)}
+                        placeholder="Instructor's full name"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label>Designation</label>
+                      <input
+                        value={teacher.designation}
+                        onChange={(e) => updateTeacher(i, "designation", e.target.value)}
+                        placeholder="e.g. Lecturer, Dept. of CSE, BAUST"
+                      />
+                    </div>
                   </div>
-                  <div className="form-group">
-                    <label>Quick Select Teacher</label>
-                    <select
-                      value=""
-                      onChange={(e) => {
-                        const preset = TEACHER_PRESETS.find(t => t.name === e.target.value);
-                        if (preset) {
-                          updateTeacher(i, "name", preset.name);
-                          updateTeacher(i, "designation", preset.designation);
-                        }
-                      }}
-                    >
-                      <option value="">— Select a teacher —</option>
-                      {TEACHER_PRESETS.map((t) => (
-                        <option key={t.name} value={t.name}>
-                          {t.name} — {t.designation}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label>Name of the Teacher</label>
-                    <input
-                      value={teacher.name}
-                      onChange={(e) => updateTeacher(i, "name", e.target.value)}
-                      placeholder="Instructor's full name"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label>Designation</label>
-                    <input
-                      value={teacher.designation}
-                      onChange={(e) => updateTeacher(i, "designation", e.target.value)}
-                      placeholder="e.g. Lecturer, Dept. of CSE, BAUST"
-                    />
-                  </div>
-                </div>
-              ))}
-              <button
-                type="button"
-                className="btn-add-teacher"
-                onClick={addTeacher}
-              >
-                <span>+</span> Add Another Teacher
-              </button>
+                ))}
+                <button
+                  type="button"
+                  className="btn-add-teacher"
+                  onClick={addTeacher}
+                >
+                  <span>+</span> Add Another Teacher
+                </button>
+              </div>
             </div>
           </form>
 
           {/* Download Buttons */}
-          <div className="download-section">
-            <h3 className="section-title">
+          <div className={`download-section ${openSection === "download" ? "" : "collapsed"}`}>
+            <h3 className="section-title" onClick={() => toggleSection("download")}>
               <span className="section-icon">⬇️</span>
               Download Options
+              <span className="section-chevron" />
             </h3>
-            <div className="download-buttons">
-              <button
-                className={`btn btn-pdf${loading.pdf ? " loading" : ""}`}
-                onClick={handleDownloadPDF}
-              >
-                <span className="btn-icon">📕</span>
-                {loading.pdf ? "Generating..." : "Download PDF"}
-              </button>
-              <button
-                className={`btn btn-png${loading.png ? " loading" : ""}`}
-                onClick={handleDownloadPNG}
-              >
-                <span className="btn-icon">🖼️</span>
-                {loading.png ? "Generating..." : "Download PNG"}
-              </button>
-              <button
-                className="btn btn-print"
-                onClick={() => window.print()}
-              >
-                <span className="btn-icon">🖨️</span>
-                Print Report
-              </button>
+            <div className="collapsible-content">
+              <div className="download-buttons">
+                <button
+                  className={`btn btn-pdf${loading.pdf ? " loading" : ""}`}
+                  onClick={handleDownloadPDF}
+                >
+                  <span className="btn-icon">📕</span>
+                  {loading.pdf ? "Generating..." : "Download PDF"}
+                </button>
+                <button
+                  className={`btn btn-png${loading.png ? " loading" : ""}`}
+                  onClick={handleDownloadPNG}
+                >
+                  <span className="btn-icon">🖼️</span>
+                  {loading.png ? "Generating..." : "Download PNG"}
+                </button>
+                <button
+                  className="btn btn-print"
+                  onClick={() => window.print()}
+                >
+                  <span className="btn-icon">🖨️</span>
+                  Print Report
+                </button>
+              </div>
             </div>
           </div>
         </section>
 
         {/* ===== PREVIEW PANEL ===== */}
         <section className="preview-panel">
-          <div className="panel-header preview-header">
-            <h2>Live Preview</h2>
-            <p>Your lab report index page</p>
-          </div>
           <div className="preview-wrapper">
             <div className="a4-page index-page" id="reportPreview" ref={previewRef}>
               
@@ -530,10 +542,6 @@ export default function IndexGeneratorPage() {
           </div>
         </section>
       </main>
-
-      <footer className="app-footer">
-        <p>BAUST Lab Report Generator &copy; 2026 &mdash; Made with ❤️</p>
-      </footer>
     </>
   );
 }

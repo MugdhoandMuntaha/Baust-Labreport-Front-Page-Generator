@@ -2,65 +2,104 @@ import Link from 'next/link';
 
 export default function HomePage() {
   return (
-    <>
-      {/* Background Glows */}
-      <div className="bg-glow glow-1" />
-      <div className="bg-glow glow-2" />
-      <div className="bg-glow glow-3" />
+    <div className="home-page">
+      {/* Subtle background accent */}
+      <div className="home-bg-accent" />
 
       <div className="home-container">
-        <header className="home-hero">
-          <div className="hero-badge">🎓 BAUST Students</div>
-          <h1 className="hero-title">
-            The Ultimate <br />
-            <span className="text-gradient">BAUST Cover Page</span> Generator
-          </h1>
-          <p className="hero-subtitle">
-            Create professional, perfectly formatted front pages for your BAUST lab reports and assignments in seconds. No more copy-pasting or formatting struggles.
-          </p>
-          
-          <div className="hero-actions" style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/generator" className="btn-primary-large">
-              <span className="btn-icon">⚡</span>
-              Generate Lab Report
-            </Link>
-            <Link href="/assignment-generator" className="btn-primary-large" style={{ background: 'linear-gradient(135deg, #10b981, #059669)', boxShadow: '0 10px 25px -5px rgba(16, 185, 129, 0.4)' }}>
-              <span className="btn-icon">📝</span>
-              Generate Assignment
-            </Link>
-            <Link href="/index-generator" className="btn-primary-large" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-              <span className="btn-icon">📑</span>
-              Generate Index Page
-            </Link>
-            <Link href="/proposal-generator" className="btn-primary-large" style={{ background: 'linear-gradient(135deg, #8b5cf6, #7c3aed)', boxShadow: '0 10px 25px -5px rgba(139, 92, 246, 0.4)' }}>
-              <span className="btn-icon">📋</span>
-              Generate Project Proposal
-            </Link>
+        {/* Header */}
+        <header className="home-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+          <div className="home-logo-row">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/baust-logo.png" alt="BAUST Logo" width={48} height={48} className="home-logo-img" />
+            <span className="home-logo-text">BAUST Cover Page Generator</span>
           </div>
+          <Link href="/manage" className="navbar-manage" style={{ marginLeft: 0 }}>
+            ⚙️ Manage Presets &amp; Database
+          </Link>
         </header>
 
-        <section className="features-grid">
-          <div className="feature-card">
-            <div className="feature-icon">⏱️</div>
-            <h3>Save Time</h3>
-            <p>Generate your front page in less than a minute. Just fill in your details and you&apos;re good to go.</p>
-          </div>
-          <div className="feature-card">
-            <div className="feature-icon">✨</div>
-            <h3>Perfect Format</h3>
-            <p>Strictly follows the official BAUST front page guidelines for all departments.</p>
-          </div>
-          <div className="feature-card">
-            <div className="feature-icon">📥</div>
-            <h3>Multiple Formats</h3>
-            <p>Download your front page as a PDF, DOCX, or PNG image with a single click.</p>
-          </div>
+        {/* Hero */}
+        <section className="home-hero-minimal">
+          <h1 className="home-heading">
+            Generate Professional<br />
+            Cover Pages in Seconds
+          </h1>
+          <p className="home-description">
+            Create perfectly formatted front pages for your BAUST lab reports, assignments, proposals, and more. Fill in your details, preview, and download.
+          </p>
         </section>
 
-        <footer className="home-footer">
-          <p>BAUST Cover Page Generator &copy; 2026 &mdash; Made with ❤️</p>
-        </footer>
+        {/* Generator Cards */}
+        <section className="home-cards">
+          <Link href="/generator" className="home-card">
+            <div className="home-card-icon" style={{ background: '#eef2ff', color: '#4338ca' }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </div>
+            <div className="home-card-content">
+              <h3>Lab Report</h3>
+              <p>Generate lab report cover pages with experiment details, course info, and submission fields.</p>
+            </div>
+            <span className="home-card-arrow">&rarr;</span>
+          </Link>
+
+          <Link href="/assignment-generator" className="home-card">
+            <div className="home-card-icon" style={{ background: '#ecfdf5', color: '#047857' }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </div>
+            <div className="home-card-content">
+              <h3>Assignment</h3>
+              <p>Create assignment cover pages with topic, course details, and teacher information.</p>
+            </div>
+            <span className="home-card-arrow">&rarr;</span>
+          </Link>
+
+          <Link href="/proposal-generator" className="home-card">
+            <div className="home-card-icon" style={{ background: '#f5f3ff', color: '#6d28d9' }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </div>
+            <div className="home-card-content">
+              <h3>Project Proposal</h3>
+              <p>Build project proposal covers with group members, supervisor, and semester details.</p>
+            </div>
+            <span className="home-card-arrow">&rarr;</span>
+          </Link>
+
+          <Link href="/index-generator" className="home-card">
+            <div className="home-card-icon" style={{ background: '#fef3c7', color: '#92400e' }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </div>
+            <div className="home-card-content">
+              <h3>Index Page</h3>
+              <p>Generate an index or table of contents page for your reports and submissions.</p>
+            </div>
+            <span className="home-card-arrow">&rarr;</span>
+          </Link>
+        </section>
+
+        {/* Info bar */}
+        <section className="home-info-bar">
+          <div className="home-info-item">
+            <span className="home-info-number">PDF</span>
+            <span className="home-info-label">Download</span>
+          </div>
+          <div className="home-info-divider" />
+          <div className="home-info-item">
+            <span className="home-info-number">DOCX</span>
+            <span className="home-info-label">Download</span>
+          </div>
+          <div className="home-info-divider" />
+          <div className="home-info-item">
+            <span className="home-info-number">PNG</span>
+            <span className="home-info-label">Download</span>
+          </div>
+          <div className="home-info-divider" />
+          <div className="home-info-item">
+            <span className="home-info-number">Print</span>
+            <span className="home-info-label">Directly</span>
+          </div>
+        </section>
       </div>
-    </>
+    </div>
   );
 }
