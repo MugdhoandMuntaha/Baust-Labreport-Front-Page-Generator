@@ -1,0 +1,257 @@
+{
+  "name": "baust-coverpage-generator",
+  "displayName": "BAUST Cover Page Generator",
+  "description": "Generate BAUST Lab Report, Assignment, Project Proposal, Project Report, and Index cover pages inside VS Code — with native Language Model Tools and an MCP server so AI agents can use it directly.",
+  "version": "1.0.0",
+  "publisher": "baust-tools",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "categories": [
+    "Other",
+    "Education",
+    "AI"
+  ],
+  "keywords": [
+    "BAUST",
+    "cover page",
+    "lab report",
+    "docx",
+    "mcp",
+    "ai agent",
+    "language model tools"
+  ],
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "bin": {
+    "baust-coverpage-mcp": "./dist/mcp-server.js"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "baustCoverPage.openGenerator",
+        "title": "BAUST: Open Cover Page Generator"
+      },
+      {
+        "command": "baustCoverPage.copyMcpConfig",
+        "title": "BAUST: Copy MCP Server Config for AI Agents"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "baust_list_presets",
+        "displayName": "List BAUST Presets",
+        "modelDescription": "List official BAUST departments, teachers (filterable by department or search query), default courses, and student presets for generating cover pages.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "baustPresets",
+        "userDescription": "List BAUST departments, teachers, courses, and student presets",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "department": {
+              "type": "string",
+              "description": "Optional department name or abbreviation (e.g. 'CSE', 'EEE', 'Computer Science and Engineering (CSE)') to filter teachers."
+            },
+            "search": {
+              "type": "string",
+              "description": "Optional search text to filter teacher names or designations."
+            }
+          }
+        }
+      },
+      {
+        "name": "baust_generate_cover_page",
+        "displayName": "Generate BAUST Cover Page",
+        "modelDescription": "Generate a formatted BAUST cover page (Lab Report, Assignment, Project Proposal, Project Report, or Index Page) as a .docx and/or printable .html file directly in the workspace.",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "baustCoverPage",
+        "userDescription": "Generate a BAUST cover page (.docx / .html)",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "lab-report",
+                "assignment",
+                "project-proposal",
+                "project-report",
+                "index-page"
+              ],
+              "description": "Type of BAUST cover page to generate."
+            },
+            "outputDir": {
+              "type": "string",
+              "description": "Directory path (absolute or relative to workspace root) where files will be saved. Defaults to workspace root."
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "docx",
+                "html",
+                "both"
+              ],
+              "description": "Output format. Defaults to 'docx'."
+            },
+            "openPreview": {
+              "type": "boolean",
+              "description": "If true, opens the generated cover page preview inside VS Code."
+            },
+            "department": {
+              "type": "string",
+              "description": "BAUST department name."
+            },
+            "courseTitle": {
+              "type": "string"
+            },
+            "courseNo": {
+              "type": "string"
+            },
+            "experimentNo": {
+              "type": "string",
+              "description": "For lab-report."
+            },
+            "experimentName": {
+              "type": "string",
+              "description": "For lab-report."
+            },
+            "experimentDate": {
+              "type": "string",
+              "description": "YYYY-MM-DD for lab-report."
+            },
+            "assignmentNo": {
+              "type": "string",
+              "description": "For assignment."
+            },
+            "assignmentTopic": {
+              "type": "string",
+              "description": "For assignment."
+            },
+            "projectTitle": {
+              "type": "string",
+              "description": "For project-proposal or project-report."
+            },
+            "semester": {
+              "type": "string",
+              "description": "For project-proposal or project-report (e.g. 'Spring 2026')."
+            },
+            "submissionDate": {
+              "type": "string",
+              "description": "YYYY-MM-DD submission date."
+            },
+            "level": {
+              "type": "string",
+              "description": "Academic level ('1', '2', '3', '4')."
+            },
+            "term": {
+              "type": "string",
+              "description": "Academic term ('I' or 'II')."
+            },
+            "section": {
+              "type": "string",
+              "description": "Section for index-page (e.g. 'C')."
+            },
+            "studentName": {
+              "type": "string",
+              "description": "Single student name (lab-report, assignment, index-page)."
+            },
+            "studentId": {
+              "type": "string",
+              "description": "Single student ID (lab-report, assignment, index-page)."
+            },
+            "students": {
+              "type": "array",
+              "description": "Group members for project-proposal or project-report.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "id"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "teachers": {
+              "type": "array",
+              "description": "Submitted To teachers or Supervised By supervisors.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "designation"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "designation": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "experiments": {
+              "type": "array",
+              "description": "Index table rows for index-page.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "no": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "experimentDate": {
+                    "type": "string"
+                  },
+                  "submissionDate": {
+                    "type": "string"
+                  },
+                  "mark": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "baust-coverpage-mcp",
+        "label": "BAUST Cover Page Generator (MCP)"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "package": "npm run build && npx @vscode/vsce package"
+  },
+  "dependencies": {
+    "docx": "^9.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.95.0",
+    "@vscode/vsce": "^3.3.2",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}
