@@ -4,6 +4,7 @@ import { useState, useRef, useCallback } from "react";
 import type { AssignmentFormData, ReportContent } from "./download";
 
 import { usePresets } from "@/lib/usePresets";
+import TeacherPresetSelect from "@/components/TeacherPresetSelect";
 
 const INITIAL_FORM: AssignmentFormData = {
   department: "",
@@ -401,26 +402,16 @@ export default function AssignmentGeneratorPage() {
                         </button>
                       )}
                     </div>
-                    <div className="form-group">
-                      <label>Quick Select Teacher</label>
-                      <select
-                        value=""
-                        onChange={(e) => {
-                          const preset = TEACHER_PRESETS.find(t => t.name === e.target.value);
-                          if (preset) {
-                            updateTeacher(i, "name", preset.name);
-                            updateTeacher(i, "designation", preset.designation);
-                          }
-                        }}
-                      >
-                        <option value="">— Select a teacher —</option>
-                        {TEACHER_PRESETS.map((t) => (
-                          <option key={t.name} value={t.name}>
-                            {t.name} — {t.designation}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    <TeacherPresetSelect
+                      teachers={TEACHER_PRESETS}
+                      selectedDepartment={form.department}
+                      label="Quick Select Teacher"
+                      placeholder="— Select a teacher —"
+                      onSelect={(preset) => {
+                        updateTeacher(i, "name", preset.name);
+                        updateTeacher(i, "designation", preset.designation);
+                      }}
+                    />
                     <div className="form-group">
                       <label>Name of the Teacher</label>
                       <input

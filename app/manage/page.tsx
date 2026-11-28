@@ -38,6 +38,7 @@ export default function ManagePresetsPage() {
 
   // Search filter states
   const [teacherSearch, setTeacherSearch] = useState("");
+  const [teacherDeptFilter, setTeacherDeptFilter] = useState("");
   const [courseSearch, setCourseSearch] = useState("");
   const [deptSearch, setDeptSearch] = useState("");
   const [studentSearch, setStudentSearch] = useState("");
@@ -75,11 +76,16 @@ export default function ManagePresetsPage() {
   // Filtered lists
   const filteredTeachers = useMemo(() => {
     const q = teacherSearch.toLowerCase().trim();
-    if (!q) return teachers;
-    return teachers.filter(
-      (t) => t.name.toLowerCase().includes(q) || t.designation.toLowerCase().includes(q)
-    );
-  }, [teachers, teacherSearch]);
+    return teachers.filter((t) => {
+      if (teacherDeptFilter && t.department !== teacherDeptFilter) return false;
+      if (!q) return true;
+      return (
+        t.name.toLowerCase().includes(q) ||
+        t.designation.toLowerCase().includes(q) ||
+        (t.department || "").toLowerCase().includes(q)
+      );
+    });
+  }, [teachers, teacherSearch, teacherDeptFilter]);
 
   const filteredCourses = useMemo(() => {
     const q = courseSearch.toLowerCase().trim();
@@ -392,6 +398,18 @@ export default function ManagePresetsPage() {
                   />
                 </div>
                 <div className="form-group">
+                  <label>Department</label>
+                  <select
+                    value={newTeacher.department}
+                    onChange={(e) => setNewTeacher({ ...newTeacher, department: e.target.value })}
+                  >
+                    <option value="">Select Department</option>
+                    {departments.map((d) => (
+                      <option key={d.name} value={d.name}>{d.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-group">
                   <label>Designation &amp; Department *</label>
                   <input
                     value={newTeacher.designation}
@@ -419,14 +437,26 @@ export default function ManagePresetsPage() {
                 </h3>
               </div>
 
-              {/* Search Bar */}
-              <div style={{ marginBottom: "0.75rem" }}>
+              {/* Search & Department Filter */}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem", marginBottom: "0.75rem" }}>
                 <input
                   value={teacherSearch}
                   onChange={(e) => setTeacherSearch(e.target.value)}
-                  placeholder="🔍 Search teacher by name or designation..."
+                  placeholder="🔍 Search teacher..."
                   style={{ fontSize: "0.85rem", padding: "0.5rem 0.75rem" }}
                 />
+                <select
+                  value={teacherDeptFilter}
+                  onChange={(e) => setTeacherDeptFilter(e.target.value)}
+                  style={{ fontSize: "0.85rem", padding: "0.5rem 0.75rem" }}
+                >
+                  <option value="">All Departments ({teachers.length})</option>
+                  {departments.map((d) => (
+                    <option key={d.name} value={d.name}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {/* Scrollable Container */}
@@ -457,6 +487,9 @@ export default function ManagePresetsPage() {
                           {t.name}
                         </div>
                         <div style={{ fontSize: "0.78rem", color: "#64748b" }}>{t.designation}</div>
+                        {t.department && (
+                          <div style={{ fontSize: "0.72rem", color: "#4f46e5", marginTop: "0.15rem" }}>{t.department}</div>
+                        )}
                       </div>
                       {t.id && (
                         <button

@@ -1,4 +1,11 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import {
+  DEFAULT_DEPARTMENTS,
+  DEFAULT_TEACHERS,
+  DEFAULT_STUDENTS,
+} from "./baustPresets";
+
+export { DEFAULT_DEPARTMENTS, DEFAULT_TEACHERS, DEFAULT_STUDENTS };
 
 export interface DepartmentItem {
   id?: string | number;
@@ -28,17 +35,6 @@ export interface StudentItem {
   section?: string;
 }
 
-// Default Fallback Data (used when Supabase is empty or not yet configured)
-export const DEFAULT_DEPARTMENTS: string[] = [
-  "Computer Science and Engineering (CSE)",
-  "Electrical and Electronic Engineering (EEE)",
-  "Civil Engineering (CE)",
-  "Mechanical Engineering (ME)",
-  "Textile Engineering (TE)",
-  "Industrial and Production Engineering (IPE)",
-  "Architecture",
-];
-
 export const DEFAULT_COURSES: { courseNo: string; courseTitle: string }[] = [
   { courseNo: "CSE 2201", courseTitle: "Data Structures and Algorithm II" },
   { courseNo: "CSE 2202", courseTitle: "Data Structures and Algorithm II Sessional" },
@@ -49,58 +45,6 @@ export const DEFAULT_COURSES: { courseNo: string; courseTitle: string }[] = [
   { courseNo: "EEE 2270", courseTitle: "Electrical Drives and Instrumentation Sessional" },
   { courseNo: "HUM 2221", courseTitle: "History of the Emergence of Bangladesh" },
   { courseNo: "MATH 2247", courseTitle: "Laplace Transformation and Fourier Analysis" },
-];
-
-export const DEFAULT_TEACHERS: { name: string; designation: string; department?: string }[] = [
-  { name: "Professor Dr. S.M. Jahangir Alam", designation: "Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Dr. Engr. Mohammed Sowket Ali", designation: "Associate Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Engr. Md. Mamun Hossain", designation: "Associate Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Dr. Md Nakib Hayat Chowdhury", designation: "Associate Professor and Head, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Taher Muhammad Mahdee", designation: "Associate Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Fatema Tuz Zohra", designation: "Assistant Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Ashrafun Zannat", designation: "Assistant Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Ananna Hoque Shathi", designation: "Assistant Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Md. Mahadi Hasan", designation: "Assistant Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Munira Akter Mou", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Anite Halim Sagor", designation: "Lecturer | Professor Under Officer (PUO), BNCC, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Md Zahim Hassan", designation: "Lecturer & Program Coordinator, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Shifa Tasmiah Tisha", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Mst. Sabrina Zaman", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Saad Ahmed", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Md. Osama", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Sunayana Ghosh", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "A K Z Rasel Rahman", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Abdullah Al Asif", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "S. M Golam Rifat", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Maskur Al Shal Sabil", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Roman Raihan", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Md. Minhazul Islam", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Md. Rakib Trofder", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Iqramul Islam", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Khandker Moniruzzaman", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Gourab Chandra Biswas", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "MD. Rabby Hossain", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Md. Sirajul Islam", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Dr. M. Kaykobad", designation: "Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Dr. Md. Saidur Rahman", designation: "Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Professor Dr. Md. Mahbubur Rahman", designation: "Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Lt Col Dr. Muhammad Nazrul Islam, PhD", designation: "Associate Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Engr. Md. Al-Hasan", designation: "Associate Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Md. Khalid Syfullah", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Engr. Md. Moazzem Hossain", designation: "Assistant Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Engr. Hasan Muhammad Kafi", designation: "Assistant Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "URMI SAHA", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Alifa Shanzidah Manarat", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Md. Zahid Hassan", designation: "Assistant Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Md. Nahid Anam Opu", designation: "Lecturer, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Abu Saleh Musa Miah", designation: "Assistant Professor, Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Naimur Rahman", designation: "Lecturer (Contractual), Dept. of CSE, BAUST", department: "Computer Science and Engineering (CSE)" },
-  { name: "Md Atiq Shariar", designation: "Lecturer, Dept. of EEE, BAUST", department: "Electrical and Electronic Engineering (EEE)" }
-];
-
-export const DEFAULT_STUDENTS: { name: string; id: string; level: string; term: string; section?: string }[] = [
-  { name: "Shah Md Al Junaid", id: "0802420205101112", level: "2", term: "II", section: "C" },
-  { name: "Shidratul Muntaha", id: "0802420105101113", level: "2", term: "II", section: "C" },
 ];
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -299,7 +243,7 @@ export async function seedDefaultsToSupabase(): Promise<{ departments: number; c
   const teacherInserts = DEFAULT_TEACHERS.map(t => ({
     name: t.name,
     designation: t.designation,
-    department: ""
+    department: t.department || ""
   }));
   const { error: teacherErr } = await supabase.from("teachers").insert(teacherInserts);
   if (teacherErr) throw new Error("Teachers seed error: " + teacherErr.message);
