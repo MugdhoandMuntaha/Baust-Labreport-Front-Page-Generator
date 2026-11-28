@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#064e3b" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="20" y1="14" x2="44" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#eab308" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded emerald badge -->
+  <rect width="64" height="64" rx="15" fill="url(#bgGrad)" />
+  <rect x="2" y="2" width="60" height="60" rx="13" stroke="#fde047" stroke-opacity="0.28" stroke-width="1.5" />
+
+  <!-- Subtle shadow under page -->
+  <path d="M17 13 C17 11.343 18.343 10 20 10 H39 L49 20 V52 C49 53.657 47.657 55 46 55 H20 C18.343 55 17 53.657 17 52 Z" fill="#022c22" fill-opacity="0.32" transform="translate(1.5, 2)" />
+
+  <!-- A4 Cover Page Sheet -->
+  <path d="M16 12 C16 10.343 17.343 9 19 9 H38.5 L49 19.5 V51 C49 52.657 47.657 54 46 54 H19 C17.343 54 16 52.657 16 51 Z" fill="#ffffff" />
+
+  <!-- Folded corner -->
+  <path d="M38.5 9 V17.5 C38.5 18.605 39.395 19.5 40.5 19.5 H49 L38.5 9 Z" fill="#a7f3d0" />
+
+  <!-- BAUST crest emblem -->
+  <circle cx="32.5" cy="23.5" r="6.5" fill="#065f46" />
+  <circle cx="32.5" cy="23.5" r="5" stroke="url(#goldGrad)" stroke-width="1.5" fill="none" />
+  <path d="M32.5 20 L34 23.5 L32.5 27 L31 23.5 Z" fill="#fde047" />
+
+  <!-- Cover page typography lines -->
+  <rect x="22" y="34" width="21" height="3.2" rx="1.6" fill="#0f172a" />
+  <rect x="24.5" y="40" width="16" height="2.4" rx="1.2" fill="#059669" />
+
+  <!-- Submitted By / To boxes hint -->
+  <rect x="21.5" y="45.5" width="9.5" height="4.5" rx="1.2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8" />
+  <rect x="34" y="45.5" width="9.5" height="4.5" rx="1.2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8" />
+</svg>
